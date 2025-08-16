@@ -1,0 +1,129 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider      = "prisma-client-js"
+  output        = "./client"
+  binaryTargets = ["native", "linux-musl"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum EntryKind {
+  income
+  expense
+  transfer
+  borrow
+  lend
+  correction
+}
+
+model User {
+  id       String @id @default(uuid())
+  googleId String @unique
+  email    String @unique
+  name     String
+
+  entries          Entry[]
+  entryTypes       EntryType[]
+  entities         Entity[]
+  recurringEntries RecurringEntry[]
+}
+
+model Currency {
+  id   String @id @default(uuid())
+  name String @unique
+
+  targetEntries Entry[] @relation("SourceCurrency")
+  sourceEntries Entry[] @relation("TransferCurrency")
+}
+
+model Entity {
+  id          String  @id @default(uuid())
+  userId      String
+  name        String
+  description String?
+
+  user          User    @relation(fields: [userId], references: [id])
+  entries       Entry[] @relation("EntityEntries")
+  targetEntries Entry[] @relation("TransferTargetEntity")
+}
+
+model EntryType {
+  id          String    @id @default(uuid())
+  userId      String
+  name        String
+  description String?
+  kind        EntryKind
+  parentId    String?
+
+  user     User        @relation(fields: [userId], references: [id])
+  parent   EntryType?  @relation("TypeParent", fields: [parentId], references: [id])
+  children EntryType[] @relation("TypeParent")
+  Entry    Entry[]
+}
+
+model Entry {
+  id              String    @id @default(uuid())
+  userId          String
+  timestamp       DateTime
+  amount          Decimal   @db.Decimal(12, 4)
+  currencyId      String
+  entityId        String
+  confirmed       Boolean
+  description     String?
+  isTemplate      Boolean
+  recurringFromId String?
+  kind            EntryKind
+  typeId          String?
+
+  // Optional by kind
+  targetCurrencyId String?
+  targetEntityId   String?
+  from             String? // borrow
+  to               String? // lend
+
+  user           User             @relation(fields: [userId], references: [id])
+  currency       Currency         @relation("SourceCurrency", fields: [currencyId], references: [id])
+  entity         Entity           @relation("EntityEntries", fields: [entityId], references: [id])
+  type           EntryType?       @relation(fields: [typeId], references: [id])
+  recurringFrom  RecurringEntry?  @relation("RecurringEntry", fields: [recurringFromId], references: [id])
+  targetCurrency Currency?        @relation("TransferCurrency", fields: [targetCurrencyId], references: [id])
+  targetEntity   Entity?          @relation("TransferTargetEntity", fields: [targetEntityId], references: [id])
+  options        Option[]
+  templateFor    RecurringEntry[]
+}
+
+model Option {
+  id         String  @id @default(uuid())
+  userId     String
+  parentId   String?
+  name       String
+  templateId String
+
+  user     User     @relation(fields: [userId], references: [id])
+  parent   Option?  @relation("OptionParent", fields: [parentId], references: [id])
+  children Option[] @relation("OptionParent")
+  template Entry    @relation(fields: [templateId], references: [id])
+}
+
+model RecurringEntry {
+  id         String    @id @default(uuid())
+  userId     String
+  templateId String
+  cron       String
+  startDate  DateTime?
+  endDate    DateTime?
+  active     Boolean
+
+  user     User    @relation(fields: [userId], references: [id])
+  template Entry   @relation(fields: [templateId], references: [id])
+  entries  Entry[] @relation("RecurringEntry")
+}

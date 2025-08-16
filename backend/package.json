@@ -1,0 +1,53 @@
+{
+  "name": "paf-backend",
+  "type": "module",
+  "version": "0.0.1",
+  "description": "",
+  "author": "",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "tsc --noEmit & tsx watch src/index.ts",
+    "start": "tsc --noEmit & tsx src/index.ts",
+    "prod": "prisma migrate deploy && tsx src/index.ts",
+    "prisma": "prisma",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@harlos/nana": "^0.1.1",
+    "@prisma/client": "^6.11.1",
+    "axios": "^1.10.0",
+    "clean-stack": "^5.2.0",
+    "cls-hooked": "^4.2.2",
+    "connect-redis": "^9.0.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "google-auth-library": "^10.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "luxon": "^3.6.1",
+    "pg": "^8.16.3",
+    "prisma": "^6.11.1",
+    "prismjs": "^1.30.0",
+    "redis": "^5.5.6",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "tsx": "^4.20.3",
+    "ua-parser-js": "^2.0.4",
+    "zod": "^3.25.71"
+  },
+  "devDependencies": {
+    "@swc/cli": "^0.7.7",
+    "@swc/core": "^1.12.9",
+    "@types/cls-hooked": "^4.3.9",
+    "@types/connect-redis": "^0.0.23",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/express-session": "^1.18.2",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/luxon": "^3.6.2",
+    "@types/node": "^24.0.10",
+    "@types/prismjs": "^1.26.5",
+    "chalk": "^5.4.1"
+  }
+}
